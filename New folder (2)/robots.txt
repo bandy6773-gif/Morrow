@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /planner-h7m4q9x2/
+Disallow: /api/

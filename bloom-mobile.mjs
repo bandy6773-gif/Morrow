@@ -5,9 +5,12 @@ let page=fs.readFileSync(folder+'index.html','utf8');
 const edits=[
  ['${markers}<div class="hero-inner">','<div class="bill-marker-layer" role="group" aria-label="Upcoming bills">${markers}</div><div class="hero-inner">'],
  ['<div class="hero-label">Your spending room today <button','<div class="hero-label"><span>Your spending room today</span><button'],
- ['"version":"1.2.2"','"version":"1.2.4"']
+ ['"version":"1.2.2"','"version":"1.2.5"']
 ];
 edits.push(...[["Your spending room today</span>","Room to spend today</span>"],["Your essentials have their own space. This little part is yours.",""],["<span>free until payday</span>","<span>Free</span>"],["<span>gently set aside</span>","<span>Set aside</span>"]]);
+edits.push(["style=\"--orbit-x:${pos.x/11}%;--orbit-y:${pos.y/4.6}%\"","style=\"--orbit-x:${pos.x/11}%;--orbit-y:${pos.y/4.6}%;--mobile-x:${50-41*Math.cos(Math.PI*t)}%;--mobile-y:${65-41*Math.sin(Math.PI*t)}%\""]);
+edits.push(["${paydayTrail(progress)}</div>","${paydayTrail(progress)}<svg class=\"mobile-payday-arc\" viewBox=\"0 0 400 400\" preserveAspectRatio=\"none\" fill=\"none\" aria-hidden=\"true\"><path d=\"M36 260 A164 164 0 0 1 364 260\" stroke=\"#fff8e8\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M36 260 A164 164 0 0 1 364 260\" pathLength=\"100\" stroke=\"var(--gold)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"${progress*100} 100\"/></svg></div>"]);
+edits.push(["style=\"left:${sun.x/11}%;top:${sun.y/4.6}%\"","style=\"left:${sun.x/11}%;top:${sun.y/4.6}%;--mobile-x:${50-41*Math.cos(Math.PI*progress)}%;--mobile-y:${65-41*Math.sin(Math.PI*progress)}%\""]);
 for(const [before,after] of edits){if(!page.includes(before))throw Error('Expected source missing: '+before);page=page.replace(before,after);}
 const css=String.raw`
 /* Keep mobile bill controls in their own row, above the daily figure. */
@@ -22,9 +25,12 @@ const css=String.raw`
 }
 `;
 page=page.replace('</style>',css+"\n/* Clear hierarchy inside the mobile arc. */\n.bloom-hero .hero-message:empty{display:none}\n@media(max-width:600px){\n .bloom-hero .hero-inner{top:134px;width:86%;left:7%}\n .bloom-hero .hero-label{font-size:.84rem;gap:5px}\n .bloom-hero .hero-amount{font-size:clamp(4.3rem,17vw,5.2rem);line-height:1.06;padding:3px 0 0}\n .bloom-hero .hero-payday-note{font-size:.72rem;margin-top:6px;font-weight:700}\n .bloom-hero .hero-message:not(:empty){font-size:.7rem;min-height:0;line-height:1.25;margin:3px auto;max-width:240px}\n .bloom-hero .hero-footer{gap:10px}\n .bloom-hero .hero-check{grid-row:2;min-height:30px;margin:0;padding:3px 0}\n .bloom-hero .hero-stat{order:0;min-height:67px}\n}\n"+'</style>');
+page=page.replace('</style>',"\n/* A clean mobile header and a circular payday journey. */\n.mobile-payday-arc{display:none}\n@media(max-width:600px){\n .mobile-brand{display:none!important}\n .app:has(.bloom-hero) .topbar h1{display:none}\n .app:has(.bloom-hero) .topbar{align-items:center;min-height:44px;margin-bottom:22px}\n .app:has(.bloom-hero) .welcome{font-size:.95rem;font-weight:600;margin:0}\n .top-actions .status,.top-actions [data-action=\"install\"],.top-actions .add-main{display:none!important}\n .top-actions{padding-top:0}\n .top-actions .icon-btn{width:42px;height:42px;background:transparent;border:0}\n .top-actions .icon-btn svg{width:23px;height:23px}\n .bloom-hero .payday-trail>svg:not(.mobile-payday-arc){display:none}\n .bloom-hero .payday-trail>.mobile-payday-arc{display:block}\n .bloom-hero .bill-marker-layer{display:contents}\n .bloom-hero .bill-marker-layer .bill-orbit{position:absolute;left:var(--mobile-x);top:var(--mobile-y);transform:translate(-50%,-50%);width:34px;height:34px;padding:4px;z-index:7}\n .bloom-hero .day-sun{left:var(--mobile-x)!important;top:var(--mobile-y)!important}\n .bloom-hero .hero-inner{top:142px}\n .bloom-hero .hero-label{font-size:.82rem}\n .bloom-hero .hero-amount{font-size:clamp(4rem,16vw,5rem)}\n .bloom-hero .bill-marker-layer .orbit-tooltip{top:auto;bottom:calc(100% + 7px)}\n}\n"+'</style>');
 fs.writeFileSync(folder+'index.html',page);
 const hash=crypto.createHash('sha256').update(page).digest('hex').slice(0,12);
 const sw=folder+'sw.js';
 fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace(/bloom-full-h7m4q9x2-[a-f0-9]{12}/,'bloom-full-h7m4q9x2-'+hash));
-console.log('Budget Bloom v1.2.4: calmer daily card with clearer spacing.');
+console.log('Budget Bloom v1.2.5: mobile header simplified; circular arc and bill markers restored.');
+
+
 

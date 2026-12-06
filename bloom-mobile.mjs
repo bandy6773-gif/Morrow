@@ -59,15 +59,5 @@ const hash=crypto.createHash('sha256').update(page).digest('hex').slice(0,12);
 const sw=folder+'sw.js';
 fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace(/bloom-full-h7m4q9x2-[a-f0-9]{12}/,'bloom-full-h7m4q9x2-'+hash));
 console.log('Budget Bloom mobile header and circular payday arc prepared.');
-const demoFolder='public/demo/';
-let demo=fs.readFileSync(demoFolder+'index.html','utf8');
-demo=demo.replace('</style>',formCss+'</style>');
-fs.writeFileSync(demoFolder+'index.html',demo);
-const demoHash=crypto.createHash('sha256').update(demo).digest('hex').slice(0,12);
-fs.writeFileSync(demoFolder+'sw.js',fs.readFileSync(demoFolder+'sw.js','utf8').replace(/bloom-demo-[a-f0-9]{12}/,'bloom-demo-'+demoHash));
-console.log('Budget Bloom v1.2.6: responsive forms, controls and dialogs prepared.');
 
-// The responsive review harness is built only on the isolated QA branch.
-if(process.env.CF_PAGES_BRANCH==='bloom-forms-qa'){
- fs.writeFileSync('public/bloom-form-qa.html',"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Budget Bloom · Responsive QA</title><style>body{font:16px system-ui;background:#dce6e5;margin:0;padding:16px}header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}button{padding:10px;border:1px solid #859b91;background:white;border-radius:8px;cursor:pointer}iframe{display:block;border:1px solid #859b91;background:white;width:390px;height:820px;max-width:none}</style><header><strong>Responsive form review</strong><button data-width=\"320\">320 px</button><button data-width=\"375\">375 px</button><button data-width=\"390\">390 px</button><button data-width=\"414\">414 px</button><button data-width=\"768\">768 px</button><button data-width=\"1024\">1024 px</button></header><iframe id=\"preview\" title=\"Budget Bloom review\" src=\"./planner-h7m4q9x2/\"></iframe><script>document.querySelectorAll(\"[data-width]\").forEach(b=>b.onclick=()=>{document.querySelector(\"iframe\").style.width=b.dataset.width+\"px\"})</script></html>");
-}
+await import('./bloom-pairing.mjs');
